@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import { submitContact, type ContactState } from "@/app/actions/contact";
 
@@ -27,6 +27,11 @@ function SubmitButton() {
 const ContactForm = () => {
   const [state, formAction] = useActionState(submitContact, initialState);
   const errors = state.errors ?? {};
+
+  // Meta Pixel conversion for ads; fbq loaded in app/layout.tsx.
+  useEffect(() => {
+    if (state.ok) (window as { fbq?: (...a: unknown[]) => void }).fbq?.("track", "Lead");
+  }, [state.ok]);
 
   if (state.ok) {
     return (
